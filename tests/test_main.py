@@ -1,5 +1,6 @@
-from decimal import Decimal
 import builtins
+from decimal import Decimal
+
 import pytest
 
 from main import Category, Product

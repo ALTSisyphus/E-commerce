@@ -7,6 +7,8 @@ from src.json_loader import load_categories_from_json
 
 
 def test_load_categories_from_json(tmp_path):
+    """Загрузчик создаёт категории и продукты, обновляя счётчики класса."""
+
     data = [
         {
             "name": "Смартфоны",
@@ -43,7 +45,7 @@ def test_load_categories_from_json(tmp_path):
     path = tmp_path / "products.json"
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
-    # перед загрузкой сбросим счётчики, чтобы тест был независимым
+    # сброс счётчиков, чтобы тест был независимым
     Category.category_count = 0
     Category.product_count = 0
 
@@ -51,9 +53,10 @@ def test_load_categories_from_json(tmp_path):
 
     assert [c.name for c in cats] == ["Смартфоны", "Телевизоры"]
     assert cats[0].description == "Каталог смартфонов"
-    assert len(cats[0].products) == 2
-    assert len(cats[1].products) == 1
 
-    # заодно проверим, что счётчики класса увеличились корректно
+    # products — строка, поэтому проверяем число строк
+    assert len(cats[0].products.splitlines()) == 2
+    assert len(cats[1].products.splitlines()) == 1
+
     assert Category.category_count == 2
     assert Category.product_count == 3

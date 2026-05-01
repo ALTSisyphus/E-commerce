@@ -9,28 +9,30 @@ from .product import Product
 
 
 def load_categories_from_json(json_path: str | Path) -> List[Category]:
-    """
-    Читает products.json и создаёт список Category с вложенными Product.
-    """
+    """Загрузить категории и товары из JSON-файла."""
+
     path = Path(json_path)
     data = json.loads(path.read_text(encoding="utf-8"))
 
     categories: List[Category] = []
-    for cat in data:
+
+    for category_data in data:
         products = [
             Product(
-                name=p["name"],
-                description=p["description"],
-                price=p["price"],
-                quantity=p["quantity"],
+                name=product_data["name"],
+                description=product_data["description"],
+                price=product_data["price"],
+                quantity=product_data["quantity"],
             )
-            for p in cat.get("products", [])
+            for product_data in category_data.get("products", [])
         ]
+
         categories.append(
             Category(
-                name=cat["name"],
-                description=cat["description"],
+                name=category_data["name"],
+                description=category_data["description"],
                 products=products,
             )
         )
+
     return categories

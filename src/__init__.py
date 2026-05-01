@@ -1,15 +1,13 @@
-"""Пакет бизнес-логики мини интернет-магазина."""
-
 from .category import Category
 from .category_iterator import CategoryProductsIterator
-from .json_loader import load_categories_from_json
+from .order import Order
 from .product import LawnGrass, Product, Smartphone
 
 __all__ = [
     "Category",
     "CategoryProductsIterator",
     "LawnGrass",
+    "Order",
     "Product",
     "Smartphone",
-    "load_categories_from_json",
 ]

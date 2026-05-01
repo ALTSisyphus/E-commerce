@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Dict, Iterable, Optional
 
+from .base import BaseProduct
+from .mixins import CreationPrintMixin
 
-@dataclass
-class Product:
-    """Товар интернет-магазина."""
+
+class Product(CreationPrintMixin, BaseProduct):
+    """Класс товара."""
 
     name: str
     description: str
     quantity: int
-
     __price: Decimal
 
     def __init__(
@@ -27,12 +27,18 @@ class Product:
         self.__price = Decimal(str(price))
         self.quantity = int(quantity)
 
+        super().__init__(name, description, price, quantity)
+
     @property
     def price(self) -> Decimal:
+        """Вернуть цену товара."""
+
         return self.__price
 
     @price.setter
     def price(self, new_price: Any) -> None:
+        """Установить новую цену товара."""
+
         candidate = Decimal(str(new_price))
 
         if candidate <= 0:
@@ -52,6 +58,12 @@ class Product:
         data: Dict[str, Any],
         existing_products: Optional[Iterable["Product"]] = None,
     ) -> "Product":
+        """Создать новый товар из словаря.
+
+        Если товар с таким названием уже есть, количество складывается,
+        а цена выбирается максимальная.
+        """
+
         name = data["name"]
         description = data["description"]
         price = data["price"]
@@ -61,28 +73,38 @@ class Product:
             for product in existing_products:
                 if product.name == name:
                     product.quantity += quantity
+
                     new_price = Decimal(str(price))
                     if new_price > product.price:
                         product.price = new_price
+
                     return product
 
-        return cls(name=name, description=description, price=price, quantity=quantity)
+        return cls(
+            name=name,
+            description=description,
+            price=price,
+            quantity=quantity,
+        )
 
     def __repr__(self) -> str:
-        return "Product(name={!r}, price={}, qty={})".format(
+        """Вернуть техническое представление объекта."""
+
+        return "{}(name={!r}, price={}, qty={})".format(
+            self.__class__.__name__,
             self.name,
             self.price,
             self.quantity,
         )
 
     def __str__(self) -> str:
+        """Вернуть строковое представление товара."""
+
         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
     def __add__(self, other: Any) -> Decimal:
-        """
-        Складывать можно только товары ОДНОГО И ТОГО ЖЕ класса.
-        Проверка через type().
-        """
+        """Сложить стоимость остатков товаров одного класса."""
+
         if not isinstance(other, Product):
             return NotImplemented
 
@@ -93,7 +115,7 @@ class Product:
 
 
 class Smartphone(Product):
-    """Смартфон (наследник Product)."""
+    """Класс смартфона."""
 
     def __init__(
         self,
@@ -107,8 +129,12 @@ class Smartphone(Product):
         color: str,
     ) -> None:
         super().__init__(
-            name=name, description=description, price=price, quantity=quantity
+            name=name,
+            description=description,
+            price=price,
+            quantity=quantity,
         )
+
         self.efficiency = float(efficiency)
         self.model = model
         self.memory = int(memory)
@@ -116,7 +142,7 @@ class Smartphone(Product):
 
 
 class LawnGrass(Product):
-    """Трава газонная (наследник Product)."""
+    """Класс газонной травы."""
 
     def __init__(
         self,
@@ -129,8 +155,12 @@ class LawnGrass(Product):
         color: str,
     ) -> None:
         super().__init__(
-            name=name, description=description, price=price, quantity=quantity
+            name=name,
+            description=description,
+            price=price,
+            quantity=quantity,
         )
+
         self.country = country
         self.germination_period = germination_period
         self.color = color

@@ -24,7 +24,6 @@ def test_smartphone_init_has_extra_attributes():
     assert phone.name == "Samsung"
     assert phone.price == Decimal("100000")
     assert phone.quantity == 2
-
     assert phone.efficiency == 95.5
     assert phone.model == "S23"
     assert phone.memory == 256
@@ -52,20 +51,24 @@ def test_lawn_grass_init_has_extra_attributes():
 def test_add_allows_only_same_product_class():
     phone1 = Smartphone("A", "d", 100, 2, 1.0, "M", 64, "c")
     phone2 = Smartphone("B", "d", 200, 1, 2.0, "M2", 128, "c")
+
     assert phone1 + phone2 == Decimal("400")
 
     grass = LawnGrass("G", "d", 10, 1, "RU", "7d", "Green")
+
     with pytest.raises(TypeError):
         _ = phone1 + grass
 
-    base = Product("P", "d", 10, 1)
+    base_product = Product("P", "d", 10, 1)
+
     with pytest.raises(TypeError):
-        _ = base + phone1
+        _ = base_product + phone1
 
 
 def test_category_add_product_accepts_subclasses():
-    cat = Category("Phones", "Smartphones", [])
+    category = Category("Phones", "Smartphones", [])
     phone = Smartphone("A", "d", 100, 1, 1.0, "M", 64, "c")
 
-    cat.add_product(phone)
+    category.add_product(phone)
+
     assert Category.product_count == 1

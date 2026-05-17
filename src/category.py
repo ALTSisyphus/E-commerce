@@ -56,6 +56,20 @@ class Category(BaseNamedEntity):
             len(self.__products),
         )
 
+    def middle_price(self) -> float:
+        """Вернуть средний ценник товаров категории.
+
+        Если товаров в категории нет, вернуть 0.
+        """
+
+        try:
+            return float(
+                sum(product.price for product in self.__products)
+                / len(self.__products)
+            )
+        except ZeroDivisionError:
+            return 0
+
     def __str__(self) -> str:
         """Вернуть строковое представление категории."""
 

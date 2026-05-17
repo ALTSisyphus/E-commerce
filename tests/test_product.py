@@ -24,7 +24,7 @@ def test_product_price_private_attribute():
     assert "_Product__price" in product.__dict__
 
     with pytest.raises(AttributeError):
-        _ = product.__price  # type: ignore[attr-defined]
+        _ = product.__price
 
     assert product.price == Decimal("123.45")
 
@@ -132,3 +132,11 @@ def test_product_add_invalid_type():
     product = Product("A", "d", 100, 1)
 
     assert product.__add__("x") is NotImplemented
+
+
+def test_product_init_zero_quantity_raises_value_error():
+    with pytest.raises(
+        ValueError,
+        match="Товар с нулевым количеством не может быть добавлен",
+    ):
+        Product("Zero", "No stock", 100, 0)

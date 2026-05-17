@@ -22,10 +22,17 @@ class Product(CreationPrintMixin, BaseProduct):
         price: Any,
         quantity: int,
     ) -> None:
+        quantity = int(quantity)
+
+        if quantity == 0:
+            raise ValueError(
+                "Товар с нулевым количеством не может быть добавлен"
+            )
+
         self.name = name
         self.description = description
         self.__price = Decimal(str(price))
-        self.quantity = int(quantity)
+        self.quantity = quantity
 
         super().__init__(name, description, price, quantity)
 

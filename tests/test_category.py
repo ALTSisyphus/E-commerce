@@ -45,7 +45,7 @@ def test_category_add_product_type_check():
     category = Category("Phones", "Smartphones", [])
 
     with pytest.raises(TypeError):
-        category.add_product("not a product")  # type: ignore[arg-type]
+        category.add_product("not a product")
 
 
 def test_category_counters_multiple_categories(sample_products):
@@ -54,3 +54,15 @@ def test_category_counters_multiple_categories(sample_products):
 
     assert Category.category_count == 2
     assert Category.product_count == 3
+
+
+def test_category_middle_price(sample_products):
+    category = Category("Phones", "Smartphones", sample_products)
+
+    assert category.middle_price() == pytest.approx((10.50 + 99.99 + 30) / 3)
+
+
+def test_category_middle_price_empty_category():
+    category = Category("Empty", "No products", [])
+
+    assert category.middle_price() == 0
